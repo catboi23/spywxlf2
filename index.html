@@ -577,6 +577,9 @@
     // Timer freezes at December 7th, 2026 12:00 AM EST (UTC-5) = 05:00 UTC
     const FREEZE_TIME = new Date("2026-12-07T00:00:00-05:00");
 
+    // If the page is opened after midnight, the whole sequence starts from the moment it loads
+    const OPENED_AFTER_FREEZE = Date.now() >= FREEZE_TIME.getTime();
+
     // Second timer counts down to December 23rd, 2026 12:00 AM EST (EST = UTC-5)
     const COUNTDOWN_TARGET = new Date("2026-12-23T00:00:00-05:00");
 
@@ -724,7 +727,16 @@
 
       document.body.classList.remove("meltdown");
 
-      // Lock the display to the exact freeze moment, then flash slowly
+      // Opened after midnight (view or refresh): skip the frozen flash and start from zero right away.
+      // The 23 songs message starts at the same moment, as it did at the live freeze.
+      if (OPENED_AFTER_FREEZE) {
+        el.textContent = formatAt(startTime);
+        startRewind(0);
+        if (window.showFinalTypedMessage) window.showFinalTypedMessage();
+        return;
+      }
+
+      // Live at midnight: lock the display to the exact freeze moment, then flash slowly
       el.textContent = formatAt(FREEZE_TIME);
       el.classList.add("frozen");
 
