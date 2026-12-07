@@ -2,28 +2,30 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Glitch Timer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>⧖</title>
+
   <style>
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      height: 100vh;
+      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
       background: #2a2a2a;
       font-family: Arial, sans-serif;
       color: #7ec8ff;
-      overflow: hidden;
       position: relative;
+      padding: 28px;
     }
 
-    /* Scan-line flicker */
     body::before {
       content: "";
       position: fixed;
-      inset: -50px;
+      inset: -60px;
       background: repeating-linear-gradient(
         to bottom,
         rgba(126, 200, 255, 0.08) 0px,
@@ -37,11 +39,10 @@
       animation: flicker 2.5s infinite;
     }
 
-    /* Static “broken bars” overlay */
     body::after {
       content: "";
       position: fixed;
-      inset: -40px;
+      inset: -60px;
       background: linear-gradient(
         to right,
         rgba(0, 0, 0, 0) 0%,
@@ -61,28 +62,227 @@
 
     .wrapper {
       text-align: center;
-      font-size: 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 900px;
       z-index: 1;
+      overflow: visible;
+
+      position: relative;
+      padding-top: 2.25em;
+    }
+
+    .typed-line {
+      position: absolute;
+      top: -0.45em;
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: calc(100% - 24px);
+      text-align: center;
+
+      display: none;
+
+      font-family: "Trebuchet MS", "Verdana", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.95rem, 3.6vw, 1.15rem);
+
+      color: var(--typed-color, rgba(0, 0, 0, 0.45));
+      letter-spacing: 0.01em;
+      user-select: none;
+      white-space: pre;
+      mix-blend-mode: multiply;
+      opacity: 0.82;
+      pointer-events: none;
+
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 0.55ch;
+      margin-left: 0.12ch;
+      transform: translateY(1px);
+      animation: cursorBlink 0.85s steps(1, end) infinite;
+      color: inherit;
+      font-weight: 800;
+    }
+
+    @keyframes cursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .typed-line.flicker-once {
+      animation: flickerOnce 0.22s steps(1, end) forwards;
+    }
+
+    @keyframes flickerOnce {
+      0%   { opacity: 0.82; }
+      45%  { opacity: 0.05; }
+      100% { opacity: 0; }
     }
 
     .symbol {
-      font-size: 4.2rem;
-      margin-bottom: 0.4rem;
+      font-size: clamp(2.8rem, 7vw, 4.2rem);
       font-family: "Consolas", "Courier New", monospace;
       transform: scaleX(1.25);
+      user-select: none;
+      line-height: 1;
+
       text-shadow:
         0 0 6px rgba(126, 200, 255, 0.8),
         -3px 0 4px rgba(0, 255, 255, 0.4),
         3px 0 4px rgba(0, 150, 255, 0.4);
     }
 
-    #countup {
+    #countup,
+    #countdown {
+      font-size: clamp(1.6rem, 6vw, 3rem);
       letter-spacing: 0.05em;
+      white-space: nowrap;
+
       text-shadow:
         0 0 6px rgba(126, 200, 255, 0.8),
         -2px 0 4px rgba(0, 255, 255, 0.4),
         2px 0 4px rgba(0, 150, 255, 0.4);
+    }
+
+    /* Frozen timer: slow flash */
+    #countup.frozen {
+      animation: frozenFlash 2.4s ease-in-out infinite;
+    }
+
+    @keyframes frozenFlash {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.12; }
+    }
+
+    /* After the rewind the main timer rests at 60% brightness (no more flashing) */
+    #countup.dimmed {
+      opacity: 0.6;
+      transition: opacity 1.2s ease;
+    }
+
+    #countup.instant { transition: none; }
+
+    /* Long final message: wraps (growing upward) and sits a little smaller so it fits on phones */
+    .typed-line.long {
+      top: auto;
+      bottom: calc(100% - 1rem);
+      font-size: clamp(0.62rem, 2.6vw, 1rem);
+      line-height: 1.35;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* Permanent date: fades in above the typed message's spot once the final message has finished */
+    .permanent-date {
+      position: absolute;
+      bottom: calc(100% + 0.6rem);
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      text-align: center;
+
+      font-family: "Trebuchet MS", "Verdana", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.5rem, 5.5vw, 2.1rem);
+      letter-spacing: 0.01em;
+      color: rgba(0, 0, 0, 0.45);
+      mix-blend-mode: multiply;
+
+      opacity: 0;
+      transition: opacity 1.5s ease;
+      user-select: none;
+      pointer-events: none;
+
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    .permanent-date.show { opacity: 0.82; }
+
+    /* "in the meantime" link: hidden until the countdown appears */
+    .meanwhile {
+      display: block;
+      height: 0;
+      margin-top: -12px;
+      opacity: 0;
+      visibility: hidden;
+      line-height: 1.4;
       white-space: nowrap;
+      text-align: center;
+      font-size: clamp(0.65rem, 2.4vw, 0.8rem);
+      letter-spacing: 0.03em;
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-shadow: 0 0 6px rgba(126, 200, 255, 0.55);
+      transition: height 1.2s ease, margin-top 1.2s ease, opacity 1.2s ease 0.3s;
+    }
+
+    .meanwhile.show {
+      height: 2.8em;
+      margin-top: 6px;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .meanwhile.instant { transition: none; }
+
+    .meanwhile:hover { text-shadow: 0 0 10px rgba(126, 200, 255, 0.95); }
+
+    /* Second timer (countdown): hidden until the rewind finishes, then slides in above the main timer.
+       margin-top: -12px cancels the flex gap while it is hidden so the layout is unchanged. */
+    #countdown {
+      height: 0;
+      margin-top: -12px;
+      opacity: 0;
+      line-height: 1.25;
+      transition: height 1.2s ease, margin-top 1.2s ease, opacity 1.2s ease 0.6s;
+    }
+
+    #countdown.show {
+      height: 1.25em;
+      margin-top: 0;
+      opacity: 1;
+    }
+
+    #countdown.instant { transition: none; }
+
+    /* Small marker at the bottom of the screen so you can tell the page has updated */
+    .update-mark {
+      position: fixed;
+      left: 50%;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.8rem;
+      line-height: 1;
+      color: #4b4b4b;
+      user-select: none;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* CHANGED AFTER V1: lower + harder to see */
+    .back-arrow {
+      margin-top: 26px;
+      font-size: clamp(1.2rem, 4.5vw, 1.6rem);
+      color: #4b4b4b;
+      text-decoration: none;
+      padding: 8px 14px;
+      transition: color 0.25s ease, transform 0.25s ease;
+    }
+
+    .back-arrow:hover {
+      color: #6a6a6a;
+      transform: translateX(-3px);
     }
 
     @keyframes flicker {
@@ -91,73 +291,492 @@
       50% { opacity: 0.15; }
       70% { opacity: 0.5; }
     }
+
+    body.meltdown::before {
+      opacity: 0.9;
+      animation: meltdownFlicker 0.12s infinite;
+      filter: contrast(1.4) saturate(1.6);
+    }
+
+    body.meltdown::after {
+      opacity: 0.65;
+      animation: tearShift 0.12s infinite steps(2, end);
+      filter: contrast(1.5);
+      mix-blend-mode: hard-light;
+    }
+
+    body.meltdown .symbol,
+    body.meltdown #countup {
+      animation: textGlitch 0.09s infinite steps(2, end);
+      filter: contrast(1.35) saturate(1.4);
+      text-shadow:
+        0 0 14px rgba(126, 200, 255, 1),
+        -6px 0 3px rgba(0, 255, 255, 0.75),
+        6px 0 3px rgba(0, 150, 255, 0.75),
+        0 4px 2px rgba(0, 0, 0, 0.65);
+    }
+
+    body.meltdown .back-arrow { opacity: 0.15; }
+
+    @keyframes meltdownFlicker {
+      0% { transform: translate(0,0); }
+      25% { transform: translate(-2px, 1px) skewX(-2deg); }
+      50% { transform: translate(3px, -2px) skewX(3deg); }
+      75% { transform: translate(-1px, -3px) skewX(-2deg); }
+      100% { transform: translate(0,0); }
+    }
+
+    @keyframes tearShift {
+      0% { transform: translate(0,0) skewX(0deg); }
+      25% { transform: translate(-10px, -3px) skewX(-6deg); }
+      50% { transform: translate(8px, 2px) skewX(7deg); }
+      75% { transform: translate(-6px, 4px) skewX(-5deg); }
+      100% { transform: translate(0,0) skewX(0deg); }
+    }
+
+    @keyframes textGlitch {
+      0% { transform: translate(0,0); }
+      20% { transform: translate(-3px, 1px); }
+      40% { transform: translate(4px, -2px); }
+      60% { transform: translate(-2px, -3px); }
+      80% { transform: translate(2px, 3px); }
+      100% { transform: translate(0,0); }
+    }
   </style>
 </head>
 
 <body>
   <div class="wrapper">
-    <div class="symbol">⧖</div>
+    <div class="typed-line" id="typedLine">
+      <span id="typedText"></span><span class="cursor" id="typedCursor">|</span>
+    </div>
+
+    <div class="permanent-date" id="permanentDate">12/23/2026</div>
+
+    <div class="symbol" id="hourglass">⧖</div>
+    <div id="countdown"></div>
     <div id="countup">Loading...</div>
+    <a id="meanwhile" class="meanwhile" href="https://on.soundcloud.com/kq7RkB5NzVYEnhX5Zb" target="_blank" rel="noopener noreferrer">new song, out now in the meantime, before the end. ⧖<br>click here</a>
+    <a href="https://www.hyperfollow.com/spywxlf" class="back-arrow">←</a>
   </div>
 
-  <script>
-    /**
-     * Counts upward from March 27, 2023 (midnight America/New_York).
-     * March 27, 2023 is in EDT (UTC-4), so midnight NY = 2023-03-27T04:00:00Z.
-     */
-    const startTime = new Date("2023-03-27T04:00:00Z");
-    const el = document.getElementById("countup");
+  <div class="update-mark">⧖</div>
 
-    function addYearsUTC(date, yearsToAdd) {
-      const d = new Date(date.getTime());
-      const y = d.getUTCFullYear();
-      d.setUTCFullYear(y + yearsToAdd);
-      return d;
+  <script>
+    /* ===== Typed message (V1 base + post-V1 features) ===== */
+    (function initTypedMessage() {
+      const line = document.getElementById("typedLine");
+      const textEl = document.getElementById("typedText");
+      const cursorEl = document.getElementById("typedCursor");
+
+      // V1 chances on load
+      const ITSME_CHANCE = 1 / 83;
+      const NORMAL_CHANCE = 1 / 3;
+
+      // Post-V1: retry chance if nothing spawned on load
+      const RETRY_INTERVAL_MS = 1000; // every second
+      const RETRY_CHANCE = 0.03;      // 3% per second
+      let retryTimer = null;
+      let spawnedOnce = false;
+      let runId = 0; // lets a forced message cleanly replace any message already typing
+      let typingActive = false; // true while a message is typing or morphing away
+
+      // Shown 5 seconds after the timer freezes
+      const FINAL_MESSAGE = "⧖December-23rd-2026-23-songs⧖December-23rd-2026-23-songs⧖December-23rd-2026-23-songs";
+
+      // No random messages from 30 seconds before midnight EST onward
+      const QUIET_START = Date.parse("2026-12-07T00:00:00-05:00") - 30000;
+      const inQuietWindow = () => Date.now() >= QUIET_START;
+
+      const messages = [
+        " When Will It End ?",
+        "Soon ?",
+        "Runn.ing 0ut 0f Ti.me",
+        "Trying To Fix ∆ Broken Time-line",
+        "It Will ∆LL M∆ke Sense One D∆Y",
+        "*D∆¥SB3F0R3D¥1N9*",
+        "[//23:songs.finalization=timer_stop]" // Post-V1: added
+      ];
+
+      const TYPO_CHANCE = 0.12;
+      const MORPH_SPEED_MS = 28;
+      const POST_TYPE_PAUSE_MS = 420;
+
+      function rand(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function randomWrongChar(correct) {
+        const pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789∆*?.";
+        let ch = pool[rand(0, pool.length - 1)];
+        if (ch === correct) ch = pool[rand(0, pool.length - 1)];
+        return ch;
+      }
+
+      function nextDelay(char) {
+        let d = 240 + Math.random() * 220;
+        if (char === " ") d += 170;
+        if (char === "." || char === "?" || char === "*") d += 330;
+        return d;
+      }
+
+      function startTyping(picked, spawnItsMe, force, opts) {
+        if (!force && (spawnedOnce || inQuietWindow())) return;
+        spawnedOnce = true;
+
+        const myRun = ++runId;
+        const stale = () => myRun !== runId;
+        typingActive = true;
+
+        // opts.speed < 1 types faster; opts.long lets the line wrap and shrink a little
+        const speed = (opts && opts.speed) || 1;
+        line.classList.toggle("long", !!(opts && opts.long));
+
+        if (retryTimer) {
+          clearInterval(retryTimer);
+          retryTimer = null;
+        }
+
+        // Gold-ish yellow only for "it's me"
+        if (spawnItsMe) {
+          line.style.setProperty("--typed-color", "rgba(255, 200, 60, 0.78)");
+        } else {
+          line.style.removeProperty("--typed-color");
+        }
+
+        // Reset display (keeps V1 look/behavior)
+        line.classList.remove("flicker-once");
+        line.style.display = "block";
+        textEl.textContent = "";
+        cursorEl.style.animation = "";
+        cursorEl.style.opacity = "";
+
+        let i = 0;
+
+        function typeCorrectChar() {
+          if (stale()) return;
+          const ch = picked.charAt(i);
+          textEl.textContent += ch;
+          i++;
+
+          if (i >= picked.length) {
+            finishSequence();
+            return;
+          }
+          setTimeout(typeNext, nextDelay(picked.charAt(i)) * speed);
+        }
+
+        function typeWithTypo() {
+          const correct = picked.charAt(i);
+          const wrong = randomWrongChar(correct);
+
+          textEl.textContent += wrong;
+
+          setTimeout(() => {
+            if (stale()) return;
+            textEl.textContent = textEl.textContent.slice(0, -1);
+            setTimeout(() => {
+              typeCorrectChar();
+            }, 160 + Math.random() * 120);
+          }, 200 + Math.random() * 160);
+        }
+
+        function typeNext() {
+          if (stale()) return;
+          const ch = picked.charAt(i);
+          const canTypo =
+            !spawnItsMe &&                 // "it's me" ignores typos
+            ch !== " " && ch !== "\n" && ch !== "’";
+
+          if (canTypo && Math.random() < TYPO_CHANCE) {
+            typeWithTypo();
+            return;
+          }
+          typeCorrectChar();
+        }
+
+        function morphToHourglassesThenVanish() {
+          if (stale()) return;
+          cursorEl.style.animation = "none";
+          cursorEl.style.opacity = "0";
+
+          const original = textEl.textContent;
+          const chars = original.split("");
+          let k = 0;
+
+          const morph = setInterval(() => {
+            if (stale()) { clearInterval(morph); return; }
+            if (k >= chars.length) {
+              clearInterval(morph);
+              line.classList.add("flicker-once");
+              setTimeout(() => {
+                if (!stale()) {
+                  line.style.display = "none";
+                  typingActive = false;
+                  if (opts && opts.onDone) opts.onDone();
+                }
+              }, 260);
+              return;
+            }
+            chars[k] = "⧖";
+            textEl.textContent = chars.join("");
+            k++;
+          }, MORPH_SPEED_MS);
+        }
+
+        function finishSequence() {
+          setTimeout(morphToHourglassesThenVanish, POST_TYPE_PAUSE_MS);
+        }
+
+        setTimeout(typeNext, 450);
+      }
+
+      // Hook used by the freeze logic below
+      window.showFinalTypedMessage = function () {
+        if (retryTimer) { clearInterval(retryTimer); retryTimer = null; }
+        (function go() {
+          if (typingActive) { setTimeout(go, 200); return; }
+          startTyping(FINAL_MESSAGE, false, true, {
+            long: true,
+            speed: 0.4,
+            // When the final message finishes, 12/23/2026 fades in above it and the link appears below the timers
+            onDone: () => {
+              document.getElementById("permanentDate").classList.add("show");
+              document.getElementById("meanwhile").classList.add("show");
+            }
+          });
+        })();
+      };
+
+      // ===== V1 spawn on load =====
+      const spawnItsMe = Math.random() < ITSME_CHANCE;
+      const spawnNormal = !spawnItsMe && (Math.random() < NORMAL_CHANCE);
+
+      if (spawnItsMe) {
+        startTyping("it's me", true);
+        return;
+      }
+
+      if (spawnNormal) {
+        startTyping(messages[Math.floor(Math.random() * messages.length)], false);
+        return;
+      }
+
+      // ===== Post-V1: retry until it spawns once (normal phrases ONLY) =====
+      retryTimer = setInterval(() => {
+        if (spawnedOnce) return;
+        if (Math.random() < RETRY_CHANCE) {
+          startTyping(messages[Math.floor(Math.random() * messages.length)], false);
+        }
+      }, RETRY_INTERVAL_MS);
+    })();
+
+    /* ===== Timer + meltdown logic (V1 unchanged, plus freeze) ===== */
+    const startTime = new Date("2023-03-27T19:52:37Z");
+
+    // Timer freezes at December 7th, 2026 12:00 AM EST (UTC-5) = 05:00 UTC
+    const FREEZE_TIME = new Date("2026-12-07T00:00:00-05:00");
+
+    // Second timer counts down to December 23rd, 2026 12:00 AM EST (EST = UTC-5)
+    const COUNTDOWN_TARGET = new Date("2026-12-23T00:00:00-05:00");
+
+    // Rewind sequence timing (starts 5 seconds after the freeze)
+    const REWIND_DELAY_MS = 5000;
+    const REWIND_HOLD_MS = 700;    // sits at 0:0:00:00:00 briefly
+    const REWIND_COUNT_MS = 9000;  // count-up back to the frozen time (was 4500)
+
+    const el = document.getElementById("countup");
+    const countdownEl = document.getElementById("countdown");
+    const meanwhileEl = document.getElementById("meanwhile");
+
+    const CHECK_EVERY_MS = 10_000;
+    const MELTDOWN_CHANCE = 0.20; // 1 in 5
+    const MELTDOWN_MIN_MS = 2500;
+    const MELTDOWN_MAX_MS = 4200;
+
+    let inMeltdown = false;
+    let frozen = false;
+    let normalInterval, meltdownInterval, meltdownTimeout;
+
+    function addYearsUTC(d, y) {
+      const n = new Date(d);
+      n.setUTCFullYear(n.getUTCFullYear() + y);
+      return n;
     }
 
-    function fullYearsElapsedUTC(start, now) {
-      // Find the greatest N such that start + N years <= now (leap-year/calendar accurate)
-      let years = 0;
-      let anchor = new Date(start.getTime());
-
-      while (true) {
-        const next = addYearsUTC(anchor, 1);
-        if (next <= now) {
-          years += 1;
-          anchor = next;
-        } else {
-          break;
-        }
+    function fullYearsElapsed(start, now) {
+      let years = now.getUTCFullYear() - start.getUTCFullYear();
+      if (years < 0) years = 0;
+      let anchor = addYearsUTC(start, years);
+      while (anchor > now) anchor = addYearsUTC(start, --years);
+      while (addYearsUTC(anchor, 1) <= now) {
+        anchor = addYearsUTC(anchor, 1);
+        years++;
       }
       return { years, anchor };
     }
 
-    function update() {
-      const now = new Date();
+    function render(ms) {
+      const s = Math.floor(ms / 1000);
+      return {
+        seconds: s % 60,
+        minutes: Math.floor(s / 60) % 60,
+        hours: Math.floor(s / 3600) % 24,
+        days: Math.floor(s / 86400)
+      };
+    }
 
-      // If start is in the future, clamp to zero.
-      if (now < startTime) {
-        el.textContent = "0:0:00:00:00";
+    function formatAt(now) {
+      const { years, anchor } = fullYearsElapsed(startTime, now);
+      const r = render(now - anchor);
+      return `${years}:${r.days}:${String(r.hours).padStart(2,"0")}:${String(r.minutes).padStart(2,"0")}:${String(r.seconds).padStart(2,"0")}`;
+    }
+
+    function updateNormal() {
+      if (frozen) return;
+      if (new Date() >= FREEZE_TIME) { freezeTimer(); return; }
+      el.textContent = formatAt(new Date());
+    }
+
+    function rand(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function updateMeltdown() {
+      if (frozen) return;
+      const now = new Date();
+      if (now >= FREEZE_TIME) { freezeTimer(); return; }
+      const { years, anchor } = fullYearsElapsed(startTime, now);
+      const fake = now - anchor + rand(-216000000, 216000000) + rand(-9000, 9000);
+      const r = render(fake);
+      el.textContent =
+        `${Math.max(0, years + rand(-1,1))}:${r.days}:${String(r.hours).padStart(2,"0")}:${String(r.minutes).padStart(2,"0")}:${String(r.seconds).padStart(2,"0")}`;
+    }
+
+    function formatCountdown(now) {
+      if (now >= COUNTDOWN_TARGET) return "0:0:00:00:00";
+      let years = 0;
+      while (addYearsUTC(now, years + 1) <= COUNTDOWN_TARGET) years++;
+      const remaining = COUNTDOWN_TARGET - addYearsUTC(now, years);
+      const r = render(Math.ceil(remaining / 1000) * 1000);
+      return `${years}:${r.days}:${String(r.hours).padStart(2,"0")}:${String(r.minutes).padStart(2,"0")}:${String(r.seconds).padStart(2,"0")}`;
+    }
+
+    function updateCountdown() {
+      const text = formatCountdown(new Date());
+      if (countdownEl.textContent !== text) countdownEl.textContent = text;
+    }
+
+    function finishRewind(instant) {
+      el.textContent = formatAt(FREEZE_TIME);
+
+      updateCountdown();
+      if (instant) {
+        el.classList.add("instant");
+        countdownEl.classList.add("instant");
+      }
+
+      // Main timer settles at 60% (no more flashing); countdown appears
+      el.classList.add("dimmed");
+      countdownEl.classList.add("show");
+      setInterval(updateCountdown, 250);
+    }
+
+    // Reset to zero, count up rapidly back to the frozen time, then reveal the countdown above it
+    function startRewind(elapsedMs) {
+      el.classList.remove("frozen");
+
+      if (elapsedMs >= REWIND_HOLD_MS + REWIND_COUNT_MS) {
+        finishRewind(true);
         return;
       }
 
-      const { years, anchor } = fullYearsElapsedUTC(startTime, now);
-      let remainingMs = now.getTime() - anchor.getTime();
+      const t0 = Date.now() - elapsedMs;
+      const span = FREEZE_TIME.getTime() - startTime.getTime();
 
-      const totalSeconds = Math.floor(remainingMs / 1000);
-      const seconds = totalSeconds % 60;
-      const totalMinutes = Math.floor(totalSeconds / 60);
-      const minutes = totalMinutes % 60;
-      const totalHours = Math.floor(totalMinutes / 60);
-      const hours = totalHours % 24;
-      const days = Math.floor(totalHours / 24);
+      function frame() {
+        const t = Date.now() - t0;
 
-      el.textContent =
-        `${years}:${days}:${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+        if (t < REWIND_HOLD_MS) {
+          el.textContent = formatAt(startTime);
+        } else if (t < REWIND_HOLD_MS + REWIND_COUNT_MS) {
+          const f = (t - REWIND_HOLD_MS) / REWIND_COUNT_MS;
+          const eased = f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2; // easeInOutCubic
+          el.textContent = formatAt(new Date(startTime.getTime() + eased * span));
+        } else {
+          finishRewind(false);
+          return;
+        }
+        requestAnimationFrame(frame);
+      }
+      frame();
     }
 
-    update();
-    setInterval(update, 1000);
+    function freezeTimer() {
+      if (frozen) return;
+      frozen = true;
+      inMeltdown = false;
+
+      clearInterval(normalInterval);
+      clearInterval(meltdownInterval);
+      clearTimeout(meltdownTimeout);
+      clearInterval(freezeWatcher);
+
+      document.body.classList.remove("meltdown");
+
+      // Lock the display to the exact freeze moment, then flash slowly
+      el.textContent = formatAt(FREEZE_TIME);
+      el.classList.add("frozen");
+
+      // Final typed message appears 5 seconds after midnight EST
+      const msUntilMessage = Math.max(0, FREEZE_TIME.getTime() + 5000 - Date.now());
+      setTimeout(() => {
+        if (window.showFinalTypedMessage) window.showFinalTypedMessage();
+      }, msUntilMessage);
+
+      // 5 seconds after the freeze: reset to zero, count back up, then reveal the countdown
+      const msUntilRewind = FREEZE_TIME.getTime() + REWIND_DELAY_MS - Date.now();
+      if (msUntilRewind > 0) {
+        setTimeout(() => startRewind(0), msUntilRewind);
+      } else {
+        startRewind(-msUntilRewind);
+      }
+    }
+
+    function startMeltdown() {
+      if (inMeltdown || frozen) return;
+      inMeltdown = true;
+
+      document.body.classList.add("meltdown");
+      clearInterval(normalInterval);
+
+      meltdownInterval = setInterval(updateMeltdown, 45);
+      meltdownTimeout = setTimeout(stopMeltdown, rand(MELTDOWN_MIN_MS, MELTDOWN_MAX_MS));
+    }
+
+    function stopMeltdown() {
+      if (!inMeltdown || frozen) return;
+      inMeltdown = false;
+
+      document.body.classList.remove("meltdown");
+      clearInterval(meltdownInterval);
+      clearTimeout(meltdownTimeout);
+
+      updateNormal();
+      if (!frozen) normalInterval = setInterval(updateNormal, 1000);
+    }
+
+    setInterval(() => {
+      if (!frozen && !inMeltdown && Math.random() < MELTDOWN_CHANCE) startMeltdown();
+    }, CHECK_EVERY_MS);
+
+    // Catches the freeze moment promptly, even mid-meltdown
+    const freezeWatcher = setInterval(() => {
+      if (new Date() >= FREEZE_TIME) freezeTimer();
+    }, 250);
+
+    updateNormal();
+    if (!frozen) normalInterval = setInterval(updateNormal, 1000);
   </script>
 </body>
 </html>
